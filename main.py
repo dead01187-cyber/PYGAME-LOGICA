@@ -13,6 +13,7 @@
 #   Esc                       -> salir
 
 import math
+import os
 import random
 import pygame
 
@@ -189,7 +190,12 @@ def dibujar_escena(screen, fuente, fondo, angulo, velocidad, objetivo, bala, pun
 def main():
     pygame.init()
     pygame.mixer.init()   # NUEVO
-    screen = pygame.display.set_mode((CONFIG["ancho"], CONFIG["alto"]))
+    # NUEVO (Docker): el juego se dibuja siempre en 1280x720, pero la ventana
+    # puede ser más chica (VENTANA_ANCHO) para que quepa en pantallas pequeñas / XQuartz
+    ancho_ventana = int(os.environ.get("VENTANA_ANCHO", CONFIG["ancho"]))
+    alto_ventana = ancho_ventana * CONFIG["alto"] // CONFIG["ancho"]
+    ventana = pygame.display.set_mode((ancho_ventana, alto_ventana))
+    screen = pygame.Surface((CONFIG["ancho"], CONFIG["alto"]))
     pygame.display.set_caption("Cañón Parabólico")
     clock = pygame.time.Clock()
     # NUEVO: letra tipo retro (si la Mac no tiene Menlo, usa otra monoespaciada)
@@ -232,9 +238,12 @@ def main():
                     mensaje = ""
             # NUEVO: clic en los botones de música
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if BOTON_PLAY.collidepoint(event.pos):
+                # NUEVO (Docker): pasar el clic del tamaño de la ventana al tamaño del juego
+                clic = (event.pos[0] * CONFIG["ancho"] // ancho_ventana,
+                        event.pos[1] * CONFIG["alto"] // alto_ventana)
+                if BOTON_PLAY.collidepoint(clic):
                     pygame.mixer.music.play(-1)
-                if BOTON_STOP.collidepoint(event.pos):
+                if BOTON_STOP.collidepoint(clic):
                     pygame.mixer.music.stop()
 
         # teclas mantenidas (para ajustar más rápido)
@@ -271,6 +280,11 @@ def main():
         # ----- dibujo -----
         dibujar_escena(screen, fuente, fondo, angulo, velocidad,
                        objetivo, bala, puntos, disparos, mensaje)
+        # NUEVO (Docker): pasar el dibujo a la ventana (escalado si es más chica)
+        if ancho_ventana == CONFIG["ancho"]:
+            ventana.blit(screen, (0, 0))
+        else:
+            ventana.blit(pygame.transform.smoothscale(screen, (ancho_ventana, alto_ventana)), (0, 0))
         pygame.display.flip()
 
     pygame.mixer.music.stop()   # NUEVO

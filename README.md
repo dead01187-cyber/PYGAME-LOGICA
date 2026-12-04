@@ -76,4 +76,5 @@ DISPLAY_DOCKER=$DISPLAY PULSE_SERVER_DOCKER=unix:/run/user/1000/pulse/native doc
 ## Si algo falla
 
 - **"Couldn't open display"** → XQuartz no está abierto o falta `xhost + 127.0.0.1`.
+- **La ventana sale cortada o fuera de la pantalla** → en Docker la ventana sale de 960×540 (el juego se escala). Si la quieres de otro tamaño: `VENTANA_ANCHO=1100 docker compose up`. Para el tamaño original: `VENTANA_ANCHO=1280`.
 - **Se ve pero no suena** → PulseAudio no está corriendo. Revisa con `pulseaudio --check -v` y repite el paso 2.
