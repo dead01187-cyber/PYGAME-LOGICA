@@ -1,0 +1,17 @@
+# Cañón Parabólico - docker compose
+# En Mac: la ventana sale por XQuartz y el sonido por PulseAudio (ver README.md)
+
+services:
+  juego:
+    build: .
+    image: canon-parabolico
+    container_name: canon-parabolico
+    environment:
+      # Ventana: se dibuja en el XQuartz de la Mac
+      - DISPLAY=${DISPLAY_DOCKER:-host.docker.internal:0}
+      # Sonido: se manda al PulseAudio de la Mac
+      - PULSE_SERVER=${PULSE_SERVER_DOCKER:-tcp:host.docker.internal:4713}
+      - SDL_AUDIODRIVER=pulseaudio
+    extra_hosts:
+      # Para que host.docker.internal también funcione en Linux
+      - "host.docker.internal:host-gateway"
