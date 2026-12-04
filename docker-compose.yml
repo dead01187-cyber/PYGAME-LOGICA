@@ -12,8 +12,9 @@ services:
       # Sonido: se manda al PulseAudio de la Mac
       - PULSE_SERVER=${PULSE_SERVER_DOCKER:-tcp:host.docker.internal:4713}
       - SDL_AUDIODRIVER=pulseaudio
-      # Que la ventana salga centrada (si no, XQuartz la pone en una esquina y se corta)
-      - SDL_VIDEO_CENTERED=1
+      # Posición fija de la ventana (x,y): arriba a la izquierda, debajo de la barra de menú.
+      # Si no se pone, XQuartz la abre fuera de la pantalla y se corta.
+      - SDL_VIDEO_WINDOW_POS=${VENTANA_POS:-0,40}
     extra_hosts:
       # Para que host.docker.internal también funcione en Linux
       - "host.docker.internal:host-gateway"
